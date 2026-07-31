@@ -52,7 +52,7 @@
           <NuxtLink
             to="/login"
             v-if="!isAuthenticated"
-            class="text-blue-600 font-medium text-base hover:text-blue-800 transition-colors mx-4"
+            class="text-blue-600 font-medium text-base hover:text-blue-800 transition-colors mx-4 border-1 border-blue-600 rounded-lg px-3 py-1 hover:bg-blue-50 transition-all"
           >
             Log in
           </NuxtLink>
