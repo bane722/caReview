@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@plugin "daisyui"{
+    theme: light --default,lemonade;
+}
+.body{
+    @apply bg-white
+}

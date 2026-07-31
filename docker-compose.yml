@@ -1,0 +1,73 @@
+version: "3.9"
+
+services:
+  # Laravel
+  backend:
+    build:
+      context: ./backend
+    container_name: careview_backend
+    ports:
+      - "8000:80"
+    volumes:
+      - ./backend:/var/www/html
+    # The bind mount replaces the image's Laravel directories. Prepare them
+    # for Apache's www-data user before starting the web server.
+    command: >
+      sh -c "mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache public/profiles
+      && chown -R www-data:www-data storage bootstrap/cache public/profiles
+      && chmod -R ug+rwx storage bootstrap/cache public/profiles
+      && exec apache2-foreground"
+    depends_on:
+      - mysql
+
+  # Nuxt
+  frontend:
+    build:
+      context: ./frontend
+    container_name: careview_frontend
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev -- --host
+    depends_on:
+      - backend
+
+  # Database
+  mysql:
+    image: mysql:8.4
+    container_name: careview_mysql
+    restart: always
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: careview
+      MYSQL_USER: mar
+      MYSQL_PASSWORD: password
+
+    ports:
+      - "3306:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  # phpMyAdmin
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: careview_phpmyadmin
+
+    restart: always
+
+    ports:
+      - "8080:80"
+
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+
+    depends_on:
+      - mysql
+
+volumes:
+  mysql_data:
